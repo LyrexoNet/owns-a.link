@@ -289,6 +289,6 @@ For questions, concerns, abuse reports, appeals, or other enquiries:
 
 **Documentation:** https://docs.owns-a.link/
 
-**GitHub:** https://github.com/has-a-space
+**GitHub:** https://github.com/owns-a-link
 
 **Discord:** https://discord.gg/KFEN5E3PyR

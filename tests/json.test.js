@@ -116,7 +116,7 @@ async function validateFileName(t, file) {
         rootSubdomain.startsWith("_") && !isGithubPagesChallenge,
         `${file}: Root subdomains should not start with an underscore`
     );
-    t.false(rootSubdomain.includes("has-a-space"), `${file}: Root subdomains should not contain has-a-space`);
+    t.false(rootSubdomain.includes("owns-a-link"), `${file}: Root subdomains should not contain owns-a-link`);
 }
 
 async function processFile(file, t) {

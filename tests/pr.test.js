@@ -39,7 +39,7 @@ t("Users can only update their own subdomains", (t) => {
             const subdomain = file.replace(/\.json$/, "");
             const data = getDomainData(subdomain);
 
-            if (data.owner.username === "has-a-space") {
+            if (data.owner.username === "owns-a-link") {
                 t.true(
                     admins.includes(prAuthorId),
                     `${subdomain}: ${prAuthor} is not authorized to update ${subdomain}.owns-a.link`
@@ -63,7 +63,7 @@ t("Users can only update their own subdomains", (t) => {
                     .join("\n")
             );
 
-            if (data.owner.username === "has-a-space") {
+            if (data.owner.username === "owns-a-link") {
                 t.true(
                     admins.includes(prAuthorId),
                     `${subdomain}: ${prAuthor} is not authorized to delete ${subdomain}.owns-a.link`

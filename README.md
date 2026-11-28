@@ -10,12 +10,12 @@
 > We do not support Vercel at the moment since we are not on the PSL.
 
 ## Issues
-If you have any problems, feel free to [open an issue](https://github.com/has-a-space/register/issues/new/choose).
+If you have any problems, feel free to [open an issue](https://github.com/owns-a-link/register/issues/new/choose).
 
 Please follow our ToS, which can be found [here](https://owns-a.link/terms)
 
 ## Register
-1. Fork [the repository](https://github.com/has-a-space/register/fork).
+1. Fork [the repository](https://github.com/owns-a-link/register/fork).
 2. Make a json file in the `domains` directory, for example `example.json`.
 3. Add the following file format to the json you just made:
 ```json

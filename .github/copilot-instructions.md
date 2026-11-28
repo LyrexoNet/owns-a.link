@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-This file is for AI coding agents (Claude Code, Copilot, Codex, Cursor, etc.) working in `has-a-space/register` on behalf of a human user.
+This file is for AI coding agents (Claude Code, Copilot, Codex, Cursor, etc.) working in `owns-a-link/register` on behalf of a human user.
 
 ## Project policy
 

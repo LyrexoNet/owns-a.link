@@ -74,7 +74,7 @@ t("Users are limited to one single character subdomain", (t) => {
         const subdomain = file.replace(/\.json$/, "");
         const data = getDomainData(subdomain);
 
-        if (subdomain.length === 1 && data.owner.username.toLowerCase() !== "has-a-space") {
+        if (subdomain.length === 1 && data.owner.username.toLowerCase() !== "owns-a-link") {
             results.push({
                 subdomain,
                 owner: data.owner.username.toLowerCase()
