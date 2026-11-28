@@ -1,0 +1,8 @@
+{
+    "owner": {
+        "username": "owns-a-link"
+    },
+    "records": {
+        "CNAME": "owns-a-link.github.io"
+    }
+}
