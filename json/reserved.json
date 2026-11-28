@@ -78,7 +78,7 @@
     "mc",
     "media",
     "has-a",
-    "has-a-space",
+    "owns-a-link",
     "metrics",
     "mobile",
     "net",
