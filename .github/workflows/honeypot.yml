@@ -8,10 +8,8 @@ on:
             - edited
             - synchronize
             - closed
-
-    issues:
-        types:
             - labeled
+            - unlabeled
 
     issue_comment:
         types:
