@@ -1,0 +1,10 @@
+{
+  "owner": {
+    "username": "DevMatei",
+    "description": "Custom redirect to devmatei.com (manually configured in Cloudflare)"
+  },
+  "records": {
+    "CNAME": "devmatei.com"
+  },
+  "proxied": true
+}
