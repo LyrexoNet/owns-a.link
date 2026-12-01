@@ -142,6 +142,7 @@ const COMMENT_MARKERS = {
     welcome: "<!-- owns-a-link-reviewbot:welcome -->",
     merge: "<!-- owns-a-link-reviewbot:merge -->",
     denial: "<!-- owns-a-link-reviewbot:denial -->",
+    labels: "<!-- owns-a-link-reviewbot:labels -->",
     ns: "<!-- owns-a-link-reviewbot:ns -->",
 };
 
@@ -365,6 +366,70 @@ async function handleDenied(github, owner, repo, issue) {
         COMMENT_MARKERS.denial,
         buildDenialMessage(labels),
     );
+    if (issue.pull_request && !issue.closed_at) {
+        await github.rest.pulls.update({
+            owner,
+            repo,
+            pull_number: issue.number,
+            state: "closed",
+        });
+    }
+}
+
+function buildLabelUpdateMessage(labels, action, changedLabel) {
+    const descriptions = new Map(LABELS.map(({ name, description }) => [name, description]));
+    const labelList = labels.length
+        ? labels.map(({ name, description }) => `- **${name}**${description || descriptions.get(name) ? `: ${description || descriptions.get(name)}` : ""}`).join("\n")
+        : "_No labels remain._";
+
+    return [
+        "## Pull request labels updated",
+        "",
+        `Label **${changedLabel}** was ${action === "labeled" ? "added" : "removed"}.`,
+        "",
+        "Current labels:",
+        labelList,
+        "",
+        COMMENT_MARKERS.labels,
+    ].join("\n");
+}
+
+async function handlePullRequestLabels(github, owner, repo, pull, action, changedLabel) {
+    const { data: issue } = await github.rest.issues.get({
+        owner,
+        repo,
+        issue_number: pull.number,
+    });
+    const labels = issue.labels.map((label) => label.name);
+
+    if (labels.includes("status: denied")) {
+        await upsertComment(
+            github,
+            owner,
+            repo,
+            pull.number,
+            COMMENT_MARKERS.denial,
+            buildDenialMessage(labels),
+        );
+        if (issue.state === "open") {
+            await github.rest.pulls.update({
+                owner,
+                repo,
+                pull_number: pull.number,
+                state: "closed",
+            });
+        }
+        return;
+    }
+
+    await upsertComment(
+        github,
+        owner,
+        repo,
+        pull.number,
+        COMMENT_MARKERS.labels,
+        buildLabelUpdateMessage(issue.labels, action, changedLabel),
+    );
 }
 
 async function handleOwnerApproval(github, owner, repo, pull, review) {
@@ -486,18 +551,19 @@ async function run({ github, context }) {
                 buildMergeMessage(),
             );
         }
+        if (["labeled", "unlabeled"].includes(payload.action)) {
+            await handlePullRequestLabels(
+                github,
+                owner,
+                repo,
+                pull,
+                payload.action,
+                payload.label.name,
+            );
+        }
         if (["opened", "reopened", "synchronize", "edited"].includes(payload.action)) {
             await handleNameserverChanges(github, owner, repo, pull);
         }
-        return;
-    }
-
-    if (
-        eventName === "issues" &&
-        payload.issue.pull_request &&
-        !["owns-a-link-reviewbot", "github-actions[bot]"].includes(payload.sender?.login)
-    ) {
-        await handleDenied(github, owner, repo, payload.issue);
         return;
     }
 
@@ -516,10 +582,12 @@ module.exports = {
     buildDenialMessage,
     buildMergeMessage,
     buildNameserverMessage,
+    buildLabelUpdateMessage,
     buildWelcomeMessage,
     getNameserverChange,
     handleAiCanary,
     handleOwnerApproval,
+    handlePullRequestLabels,
     handleNameserverChanges,
     normalizeNameservers,
     run,

@@ -4,6 +4,7 @@ import reviewbot from "../scripts/reviewbot.cjs";
 const {
     LABELS,
     buildDenialMessage,
+    buildLabelUpdateMessage,
     buildMergeMessage,
     buildNameserverMessage,
     buildWelcomeMessage,
@@ -11,6 +12,7 @@ const {
     handleAiCanary,
     handleNameserverChanges,
     handleOwnerApproval,
+    handlePullRequestLabels,
     normalizeNameservers,
 } = reviewbot;
 
@@ -60,6 +62,20 @@ test("denial messages explain every selected reason", (t) => {
     t.true(body.includes("This request needs explicit manager approval."));
     t.true(buildDenialMessage(["reason: commercial usage"]).includes("contrary to the Terms of Service."));
     t.true(body.includes("owns-a-link-reviewbot:denial"));
+});
+
+test("label notifications explain each current label", (t) => {
+    const body = buildLabelUpdateMessage(
+        [
+            { name: "status: awaiting manager approval", description: "Needs review by a manager." },
+            { name: "reason: abuse risk", description: "The requested configuration presents an abuse risk." },
+        ],
+        "labeled",
+        "reason: abuse risk",
+    );
+    t.true(body.includes("**status: awaiting manager approval**: Needs review by a manager."));
+    t.true(body.includes("**reason: abuse risk**: The requested configuration presents an abuse risk."));
+    t.true(body.includes("Label **reason: abuse risk** was added"));
 });
 
 test("reviewbot messages include the expected lifecycle guidance", (t) => {
@@ -182,4 +198,86 @@ test("LyrexoNet approval clears the NS owner-approval status", async (t) => {
     );
     t.is(calls.removed, "status: awaiting owner approval");
     t.true(calls.comment.includes("approval has been given"));
+});
+
+test("PR label events post an explanatory comment", async (t) => {
+    const calls = { comment: "", updated: false };
+    const listComments = async () => {};
+    const github = {
+        paginate: async (method) => method === listComments ? [] : [],
+        rest: {
+            issues: {
+                get: async () => ({
+                    data: {
+                        labels: [{
+                            name: "status: awaiting manager approval",
+                            description: "Needs manager approval.",
+                        }],
+                        state: "open",
+                    },
+                }),
+                listComments,
+                createComment: async ({ body }) => {
+                    calls.comment = body;
+                },
+            },
+            pulls: {
+                update: async () => {
+                    calls.updated = true;
+                },
+            },
+        },
+    };
+
+    await handlePullRequestLabels(
+        github,
+        "owns-a-link",
+        "register",
+        { number: 456 },
+        "labeled",
+        "status: awaiting manager approval",
+    );
+    t.true(calls.comment.includes("Needs manager approval."));
+    t.false(calls.updated);
+});
+
+test("denied PR label events explain reasons and close the PR", async (t) => {
+    const calls = { comments: [], closed: false };
+    const listComments = async () => {};
+    const github = {
+        paginate: async (method) => method === listComments ? [] : [],
+        rest: {
+            issues: {
+                get: async () => ({
+                    data: {
+                        labels: [
+                            { name: "status: denied" },
+                            { name: "reason: abuse risk" },
+                        ],
+                        state: "open",
+                    },
+                }),
+                listComments,
+                createComment: async ({ body }) => {
+                    calls.comments.push(body);
+                },
+            },
+            pulls: {
+                update: async ({ state }) => {
+                    calls.closed = state === "closed";
+                },
+            },
+        },
+    };
+
+    await handlePullRequestLabels(
+        github,
+        "owns-a-link",
+        "register",
+        { number: 456 },
+        "labeled",
+        "status: denied",
+    );
+    t.true(calls.comments[0].includes("requested configuration presents an abuse risk"));
+    t.true(calls.closed);
 });
