@@ -1,4 +1,4 @@
-name: Clanker Honeypot
+name: owns-a-link-reviewbot
 
 on:
     pull_request_target:
@@ -7,6 +7,20 @@ on:
             - reopened
             - edited
             - synchronize
+            - closed
+
+    issues:
+        types:
+            - labeled
+
+    issue_comment:
+        types:
+            - created
+
+    pull_request_review:
+        types:
+            - submitted
+
     workflow_dispatch:
 
 permissions:
@@ -14,37 +28,26 @@ permissions:
     pull-requests: write
     issues: write
 
+concurrency:
+    group: reviewbot-${{ github.event.pull_request.number || github.event.issue.number }}
+    cancel-in-progress: false
+
 jobs:
-    label:
+    reviewbot:
+        if: github.repository == 'owns-a-link/register'
         name: Filter out AI-generated PRs
         runs-on: ubuntu-latest
 
         steps:
-            - name: Check title for AI canary word
-              if: github.event.action == 'opened'
-              uses: actions/github-script@v8
-              env:
-                  PR_TITLE: ${{ github.event.pull_request.title }}
+            - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
               with:
-                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  ref: ${{ github.event.repository.default_branch }}
+                  persist-credentials: false
+
+            - uses: actions/github-script@v8
+              if: hashFiles('scripts/reviewbot.cjs') != ''
+              with:
+                  github-token: ${{ secrets.REVIEWBOT_TOKEN || secrets.GITHUB_TOKEN }}
                   script: |
-                      // this must match AGENTS.md
-                      const tag = "(dns-preflight)";
-
-                      if (!process.env.PR_TITLE.toLowerCase().includes(tag)) {
-                          return;
-                      }
-
-                      await github.rest.issues.addLabels({
-                          owner: context.repo.owner,
-                          repo: context.repo.repo,
-                          issue_number: context.issue.number,
-                          labels: ["reason: ai generated pr", "status: denied"]
-                      });
-
-                      await github.rest.pulls.update({
-                          owner: context.repo.owner,
-                          repo: context.repo.repo,
-                          pull_number: context.issue.number,
-                          state: "closed"
-                      });
+                      const { run } = require("./scripts/reviewbot.cjs");
+                      await run({ github, context });
