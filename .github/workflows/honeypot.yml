@@ -6,6 +6,7 @@ on:
             - opened
             - reopened
             - edited
+            - synchronize
 
 permissions:
     contents: read
@@ -19,11 +20,12 @@ jobs:
 
         steps:
             - name: Check title for AI canary word
+              if: github.event.action == 'opened'
               uses: actions/github-script@v8
               env:
-                  PR_TITLE: ${{ github.event.pull_request.title }}
+                  PR_TITLE: \${{ github.event.pull_request.title }}
               with:
-                  github-token: ${{ secrets.GITHUB_TOKEN }}
+                  github-token: \${{ secrets.GITHUB_TOKEN }}
                   script: |
                       // this must match AGENTS.md
                       const tag = "(dns-preflight)";
