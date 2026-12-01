@@ -45,6 +45,7 @@ jobs:
                   persist-credentials: false
 
             - uses: actions/github-script@v8
+              if: hashFiles('scripts/reviewbot.cjs') != ''
               with:
                   github-token: ${{ secrets.REVIEWBOT_TOKEN || secrets.GITHUB_TOKEN }}
                   script: |
