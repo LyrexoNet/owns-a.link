@@ -1,0 +1,10 @@
+{
+  "owner": {
+    "username": "MaseDev33",
+    "email": "me@lyrexo.net"
+  },
+  "records": {
+    "CNAME": "masecodes.dev"
+  },
+  "proxied": true
+}
