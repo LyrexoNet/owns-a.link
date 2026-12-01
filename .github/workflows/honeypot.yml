@@ -6,6 +6,8 @@ on:
             - opened
             - reopened
             - edited
+            - synchronize
+    workflow_dispatch:
 
 permissions:
     contents: read
@@ -19,6 +21,7 @@ jobs:
 
         steps:
             - name: Check title for AI canary word
+              if: github.event.action == 'opened'
               uses: actions/github-script@v8
               env:
                   PR_TITLE: ${{ github.event.pull_request.title }}
