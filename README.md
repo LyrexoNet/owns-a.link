@@ -3,7 +3,7 @@
 <p align="center"><strong>owns-a.link</strong> is a free subdomain service maintained by <a href="https://github.com/LyrexoNet">Lyrexo</a></p>
 <br>
 <p align="center">
-   <a href="https://discord.gg/KFEN5E3PyR">Join the Discord community</a>
+   <a href="https://discord.gg/My5juNFthX">Join the Discord community</a>
 </p>
 
 > [!WARNING]
