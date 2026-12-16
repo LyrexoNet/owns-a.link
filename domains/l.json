@@ -3,7 +3,6 @@
     "username": "LyrexoNet"
   },
   "records": {
-    "CNAME": "lyrexo.net"
-  },
-  "proxied": true
+    "NS": ["ns1.l.owns-a.link", "ns2.l.owns-a.link"]
+  }
 }
