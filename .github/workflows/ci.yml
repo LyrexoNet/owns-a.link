@@ -2,17 +2,10 @@ name: CI
 
 on:
     pull_request:
+        types: [opened, synchronize, reopened]
 
     push:
         branches: [main]
-        paths:
-            - "domains/*"
-            - "tests/*"
-            - "json/*"
-            - ".github/workflows/ci.yml"
-            - ".github/PULL_REQUEST_TEMPLATE"
-            - "package.json"
-            - "package-lock.json"
 
     workflow_dispatch:
 
