@@ -35,7 +35,7 @@ t("Nested subdomains should not exist without a parent subdomain", (t) => {
     });
 });
 
-t("Nested subdomains should not exist if any parent subdomain has NS records", (t) => {
+t("Nested subdomains should not exist below a delegated parent unless they are nameserver glue", (t) => {
     files.forEach((file) => {
         const subdomain = file.replace(/\.json$/, "");
         const parts = subdomain.split(".");
@@ -45,7 +45,13 @@ t("Nested subdomains should not exist if any parent subdomain has NS records", (
             if (parent.startsWith("_") || !files.includes(`${parent}.json`)) continue;
             const parentData = getDomainData(parent);
 
-            t.true(!parentData.records.NS, `${file}: Parent subdomain "${parent}" has NS records`);
+            if (parentData.records.NS) {
+                const fqdn = `${subdomain}.owns-a.link`;
+                t.true(
+                    parentData.records.NS.includes(fqdn),
+                    `${file}: Subdomain "${subdomain}" is not nameserver glue for delegated parent "${parent}"`
+                );
+            }
         }
     });
 });
