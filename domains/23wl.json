@@ -1,0 +1,13 @@
+
+{
+    "description": "23wl's personal developer portfolio",
+    "owner": {
+        "username": "23wl",
+        "email": "23wl@proton.me",
+        "repo": "https://github.com/23wl/23wl.github.io"
+    },
+    "records": {
+        "CNAME": "23wl.github.io"
+    },
+    "proxied": false
+}
