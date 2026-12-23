@@ -3,6 +3,6 @@
     "username": "LyrexoNet"
   },
   "records": {
-    "NS": ["ns1.l.owns-a.link", "ns2.l.owns-a.link"]
+    "CNAME": "lyrexo.net"
   }
 }
